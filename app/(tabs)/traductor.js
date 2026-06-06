@@ -5,27 +5,27 @@
  * Diseño premium con tema oscuro azul/beige.
  */
 
-import React, { useState, useRef, useCallback } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
+  BORDER_RADIUS,
+  COLORS,
+  FONT_SIZES,
+  SHADOWS,
+  SPACING,
+} from '@/constants/theme';
+import { numberToWords } from '@/utils/numberToWords';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useRef, useState } from 'react';
+import {
   Animated,
   Keyboard,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { numberToWords } from '@/utils/numberToWords';
-import {
-  COLORS,
-  SPACING,
-  FONT_SIZES,
-  BORDER_RADIUS,
-  SHADOWS,
-} from '@/constants/theme';
 
 export default function TraductorScreen() {
   const [inputValue, setInputValue] = useState('');
@@ -235,9 +235,8 @@ export default function TraductorScreen() {
         {/* ─── Info Footer ─── */}
         <View style={styles.infoSection}>
           <View style={styles.infoBadge}>
-            <Text style={styles.infoIcon}>⚡</Text>
             <Text style={styles.infoText}>
-              Conversión local sin uso de APIs
+              Convierte números a letras
             </Text>
           </View>
         </View>

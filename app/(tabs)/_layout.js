@@ -1,26 +1,39 @@
 import { Tabs } from 'expo-router';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT_SIZES, SPACING } from '@/constants/theme';
 
 /**
- * Custom Tab Bar Icon component using emoji/text instead of external icon library
+ * Custom Tab Bar Icon component
  */
-function TabIcon({ emoji, label, focused }) {
+function TabIcon({ name, focused }) {
   return (
     <View style={styles.tabIconContainer}>
-      <Text style={[styles.tabEmoji, focused && styles.tabEmojiActive]}>
-        {emoji}
-      </Text>
+      <Ionicons 
+        name={name} 
+        size={24} 
+        color={focused ? COLORS.primaryLight : COLORS.tabInactive}
+        style={focused && styles.tabEmojiActive}
+      />
     </View>
   );
 }
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            height: (Platform.OS === 'ios' ? 65 : 60) + insets.bottom,
+            paddingBottom: (Platform.OS === 'ios' ? 20 : 8) + insets.bottom,
+          }
+        ],
         tabBarActiveTintColor: COLORS.primaryLight,
         tabBarInactiveTintColor: COLORS.tabInactive,
         tabBarLabelStyle: styles.tabLabel,
@@ -32,7 +45,7 @@ export default function TabLayout() {
         options={{
           title: 'Inicio',
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="🏠" label="Inicio" focused={focused} />
+            <TabIcon name={focused ? 'home' : 'home-outline'} focused={focused} />
           ),
         }}
       />
@@ -41,7 +54,7 @@ export default function TabLayout() {
         options={{
           title: 'Sumadora',
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="➕" label="Sumadora" focused={focused} />
+            <TabIcon name={focused ? 'calculator' : 'calculator-outline'} focused={focused} />
           ),
         }}
       />
@@ -50,7 +63,7 @@ export default function TabLayout() {
         options={{
           title: 'Traductor',
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="🔤" label="Traductor" focused={focused} />
+            <TabIcon name={focused ? 'language' : 'language-outline'} focused={focused} />
           ),
         }}
       />
@@ -59,7 +72,16 @@ export default function TabLayout() {
         options={{
           title: 'Multiplicar',
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="✖️" label="Multiplicar" focused={focused} />
+            <TabIcon name={focused ? 'close-circle' : 'close-circle-outline'} focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon name={focused ? 'person' : 'person-outline'} focused={focused} />
           ),
         }}
       />
@@ -72,14 +94,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.tabBarBackground,
     borderTopColor: COLORS.tabBarBorder,
     borderTopWidth: 1,
-    height: 65,
-    paddingBottom: 8,
     paddingTop: 8,
+    elevation: 0, // Remove shadow on Android for a flatter look matching the dark theme
+    shadowOpacity: 0,
   },
   tabLabel: {
-    fontSize: FONT_SIZES.xs,
+    fontSize: 10, // Slightly smaller to fit 5 tabs comfortably
     fontWeight: '600',
-    marginTop: 2,
+    marginTop: 4,
   },
   tabItem: {
     paddingTop: 4,
@@ -88,12 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabEmoji: {
-    fontSize: 22,
-    opacity: 0.6,
-  },
   tabEmojiActive: {
-    opacity: 1,
-    transform: [{ scale: 1.1 }],
+    transform: [{ scale: 1.15 }],
   },
 });

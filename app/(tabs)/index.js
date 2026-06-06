@@ -1,25 +1,30 @@
-import React, { useEffect, useRef } from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
+  BORDER_RADIUS,
+  COLORS,
+  FONT_SIZES,
+  SHADOWS,
+  SPACING,
+} from '@/constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
+import {
   Animated,
   Dimensions,
-  Platform,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import {
-  COLORS,
-  SPACING,
-  FONT_SIZES,
-  BORDER_RADIUS,
-  SHADOWS,
-} from '@/constants/theme';
+import YoutubeIframe from 'react-native-youtube-iframe';
+import { useUser } from '../../context/UserContext';
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
+  const { user } = useUser();
+
   // ── Animated values ──
   const headerOpacity = useRef(new Animated.Value(0)).current;
   const headerTranslateY = useRef(new Animated.Value(-30)).current;
@@ -148,10 +153,16 @@ export default function HomeScreen() {
   ];
 
   const personalData = [
-    { icon: '👤', label: 'Nombre', value: 'Juan' },
-    { icon: '📛', label: 'Apellido', value: 'Román' },
-    { icon: '📧', label: 'Correo', value: 'juan.roman@ejemplo.com' },
+    { icon: 'person', label: 'Nombre', value: user?.firstName || 'Usuario' },
+    { icon: 'id-card', label: 'Apellido', value: user?.lastName || 'Ejemplo' },
+    { icon: 'mail', label: 'Correo', value: user?.email || 'correo@ejemplo.com' },
   ];
+
+  const getInitials = () => {
+    const first = user?.firstName?.[0] || 'U';
+    const last = user?.lastName?.[0] || 'E';
+    return `${first}${last}`.toUpperCase();
+  };
 
   return (
     <View style={styles.container}>
@@ -210,7 +221,11 @@ export default function HomeScreen() {
           >
             <View style={styles.avatarInnerRing}>
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitials}>JR</Text>
+                {user?.profileImage ? (
+                  <Image source={{ uri: user.profileImage }} style={styles.avatarImage} />
+                ) : (
+                  <Text style={styles.avatarInitials}>{getInitials()}</Text>
+                )}
               </View>
             </View>
           </Animated.View>
@@ -226,8 +241,7 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <Text style={styles.welcomeText}>¡Bienvenido!</Text>
-          <Text style={styles.welcomeSubtext}>Página Inicial — Datos del Estudiante</Text>
+          <Text style={styles.welcomeText}>¡Bienvenido, {user.firstName}!</Text>
           <View style={styles.welcomeDivider}>
             <View style={styles.dividerLine} />
             <Text style={styles.dividerStar}>✦</Text>
@@ -247,7 +261,7 @@ export default function HomeScreen() {
         >
           {/* Card header strip */}
           <View style={styles.cardHeaderStrip}>
-            <Text style={styles.cardHeaderIcon}>📋</Text>
+            <Ionicons name="clipboard" size={20} color={COLORS.gold} style={styles.cardHeaderIcon} />
             <Text style={styles.cardHeaderTitle}>Datos Personales</Text>
           </View>
 
@@ -265,7 +279,7 @@ export default function HomeScreen() {
               ]}
             >
               <View style={styles.rowIconContainer}>
-                <Text style={styles.rowIcon}>{item.icon}</Text>
+                <Ionicons name={item.icon} size={20} color={COLORS.primaryLight} />
               </View>
               <View style={styles.rowContent}>
                 <Text style={styles.rowLabel}>{item.label}</Text>
@@ -279,23 +293,39 @@ export default function HomeScreen() {
                   {item.value}
                 </Text>
               </View>
-              <Text style={styles.rowChevron}>›</Text>
+              <Ionicons name="chevron-forward" size={20} color={COLORS.textMuted} style={styles.rowChevron} />
             </Animated.View>
           ))}
         </Animated.View>
 
-        {/* ─── Info Badge ─── */}
-        <Animated.View style={[styles.infoBadge, { opacity: footerOpacity }]}>
-          <Text style={styles.infoBadgeIcon}>ℹ️</Text>
-          <Text style={styles.infoBadgeText}>
-            Estos son datos de ejemplo. Puedes personalizar esta pantalla con tu información real.
-          </Text>
+        {/* ─── Video Destacado Card ─── */}
+        <Animated.View
+          style={[
+            styles.dataCard,
+            {
+              opacity: footerOpacity,
+              marginTop: SPACING.md,
+            },
+          ]}
+        >
+          <View style={styles.cardHeaderStrip}>
+            <Ionicons name="logo-youtube" size={20} color={COLORS.gold} style={styles.cardHeaderIcon} />
+            <Text style={styles.cardHeaderTitle}>Video Experiencia Personal </Text>
+          </View>
+          <View style={styles.videoContainer}>
+            <YoutubeIframe
+              height={200}
+              width={width - SPACING.lg * 2 - 2}
+              play={false}
+              videoId={"tS2_S37WjK0"}
+            />
+          </View>
         </Animated.View>
 
         {/* ─── Footer ─── */}
         <Animated.View style={[styles.footer, { opacity: footerOpacity }]}>
           <View style={styles.footerDecor} />
-          <Text style={styles.footerText}>ITLA — Excelencia Tecnológica</Text>
+          <Text style={styles.footerText}>Josué Román — 20240193 </Text>
           <Text style={styles.footerYear}>© 2026</Text>
         </Animated.View>
       </ScrollView>
@@ -434,7 +464,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     ...SHADOWS.glow,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarInitials: {
     fontSize: FONT_SIZES.xxxl + 6,
@@ -500,7 +535,6 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(212,165,116,0.12)',
   },
   cardHeaderIcon: {
-    fontSize: FONT_SIZES.lg,
     marginRight: SPACING.sm,
   },
   cardHeaderTitle: {
@@ -533,9 +567,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(59,130,246,0.1)',
   },
-  rowIcon: {
-    fontSize: FONT_SIZES.lg,
-  },
   rowContent: {
     flex: 1,
   },
@@ -557,11 +588,8 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
   },
   rowChevron: {
-    fontSize: FONT_SIZES.xl + 2,
-    color: COLORS.textMuted,
     opacity: 0.5,
     marginLeft: SPACING.sm,
-    fontWeight: '300',
   },
 
   /* ── Info Badge ── */
@@ -578,7 +606,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(59,130,246,0.15)',
   },
   infoBadgeIcon: {
-    fontSize: FONT_SIZES.md,
     marginRight: SPACING.sm,
     marginTop: 1,
   },
@@ -615,5 +642,15 @@ const styles = StyleSheet.create({
     color: COLORS.beigeDark,
     marginTop: SPACING.xs,
     opacity: 0.6,
+  },
+
+  /* ── Video Container ── */
+  videoContainer: {
+    backgroundColor: '#000',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderBottomLeftRadius: BORDER_RADIUS.lg - 1,
+    borderBottomRightRadius: BORDER_RADIUS.lg - 1,
   },
 });
